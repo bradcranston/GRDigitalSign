@@ -1,0 +1,27 @@
+# FileMaker Server CORS Configuration
+# This would need to be added to your FileMaker Server configuration
+
+# For Apache (if using Apache as web server):
+# Add to .htaccess or httpd.conf:
+
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+Header always set Access-Control-Max-Age "3600"
+
+# Handle preflight requests
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ $1 [R=200,L]
+
+# For IIS (if using IIS as web server):
+# Add to web.config:
+<system.webServer>
+  <httpProtocol>
+    <customHeaders>
+      <add name="Access-Control-Allow-Origin" value="*" />
+      <add name="Access-Control-Allow-Methods" value="GET, POST, PUT, DELETE, OPTIONS" />
+      <add name="Access-Control-Allow-Headers" value="Content-Type, Authorization, X-Requested-With" />
+    </customHeaders>
+  </httpProtocol>
+</system.webServer>

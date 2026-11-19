@@ -1,20 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <style>
-      @import "./src/style.css";
-    </style>
-    <title>JSDev</title>
-  </head>
-  <body>
-    <h1>Alright. You're set.</h1>
-      <h2 class="tintedBlackLeft">Now build something amazing!</h2>
-      <p>JS in FM is amazing</p>
-    <button type="button">Click Me!</button>
-
-    <script type="module">
-      import "./src/index.js";
-    </script>
-  </body>
-</html>
+<!doctype html><meta charset=utf-8>
+<body><div id="container"></div>
+<script>
+const endpoint = "https://gr.cranstonhost.com/fmi/data/vLatest/…";
+const creds = { database:"GSR_Gaksets Rock_Sandbox", accountName:"DigitalSign", password:"i4h3KzXvpVMQ3jmMdfoC" };
+async function getToken(){
+  const r = await fetch(endpoint+"/sessions",{method:"POST",
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fmDataSource:[creds]})});
+  return (await r.json()).response.token;
+}
+async function load(){
+  const token = await getToken();
+  const r = await fetch(endpoint+"/layouts/BoardData/records",
+      {headers:{Authorization:`Bearer ${token}`}});
+  const rows = (await r.json()).response.data;
+  document.getElementById("container").innerHTML =
+        rows.map(r=>`<p>${r.fieldData.message}</p>`).join("");
+  setTimeout(load, 60000);          // refresh every minute
+}
+load();
+</script>
